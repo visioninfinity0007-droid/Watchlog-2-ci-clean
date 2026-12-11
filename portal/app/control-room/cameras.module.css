@@ -1,0 +1,42 @@
+/* Cameras & Evidence: one ledger row per monitored camera. Owner tokens only (owner.css). */
+.list{display:grid}
+.cam{
+  display:grid;grid-template-columns:8px 152px minmax(0,1fr) auto;align-items:center;gap:14px;
+  padding:12px 0;border-bottom:1px solid var(--ow-line);
+}
+.cam:first-child{border-top:1px solid var(--ow-line)}
+.tick{align-self:start;width:8px;height:8px;margin-top:6px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px var(--ow-line-strong)}
+.tick.ok{background:var(--ow-ok);box-shadow:none}
+.tick.warn{background:var(--ow-warn);box-shadow:none}
+.tick.bad{background:var(--ow-bad);box-shadow:none}
+.thumb{
+  position:relative;display:grid;place-items:center;width:152px;aspect-ratio:16/9;overflow:hidden;
+  border-radius:var(--ow-r-control);background:var(--ow-line);
+  color:var(--ow-muted);font-size:11.5px;text-align:center;
+}
+.thumb.none{background:repeating-linear-gradient(135deg,var(--ow-line-strong) 0 2px,transparent 2px 6px),var(--ow-raised)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.main{min-width:0}
+.main h3{font-size:14px;line-height:1.35;font-weight:600}
+.purpose{margin-top:1px;color:var(--ow-muted);font-size:12.5px}
+.purpose.unset{font-style:italic}
+.states{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
+.evidence{margin-top:5px;color:var(--ow-text);font-size:12.5px}
+.evidence span{color:var(--ow-muted)}
+.act{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+@media(max-width:760px){
+  .cam{grid-template-columns:8px 104px minmax(0,1fr);gap:12px}
+  .thumb{width:104px}
+  .act{grid-column:2/-1;flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px}
+  .act a,.act button{min-height:44px}
+}
+
+/* 0190: recent people the review confirmed, as a grid of recorder views. */
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.person{margin:0;border:1px solid var(--ow-line);border-radius:8px;overflow:hidden;background:var(--ow-raised)}
+.person img,.personBlank{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--ow-line)}
+.person figcaption{display:grid;gap:2px;padding:9px 11px 11px;font-size:13px;line-height:1.4}
+.person figcaption b{color:var(--ow-ink);font-weight:600}
+.person figcaption span{color:var(--ow-muted)}
+.person figcaption em{font-style:normal;color:var(--ow-ink)}
+.thumb :global(.ow-zoom){height:100%}

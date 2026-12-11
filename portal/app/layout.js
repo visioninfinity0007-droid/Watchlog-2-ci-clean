@@ -1,0 +1,33 @@
+import "./tokens.css";
+import "./portal-system.css";
+import "./auth-system.css";
+import "./owner/owner.css";
+
+export const metadata = {
+  title: "WatchLog",
+  description: "Know what happened at your business without watching hours of CCTV.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
+};
+
+export const viewport = { themeColor: "#F5F3EE", colorScheme: "light" };
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+      </head>
+      <body><a className="skip-link" href="#main">Skip to content</a>{children}</body>
+    </html>
+  );
+}

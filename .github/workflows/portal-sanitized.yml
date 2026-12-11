@@ -1,0 +1,52 @@
+name: Sanitized portal build and browser QA
+on:
+  push:
+    branches: ['ci/portal-274']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-models:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+        working-directory: portal
+      - run: npm run build
+        working-directory: portal
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://visual-qa.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: visual-qa-publishable
+      - run: node --test portal/tests/*.test.mjs
+      - run: npm install --no-save --package-lock=false @playwright/test@1.55.1
+        working-directory: portal
+      - run: npx playwright install --with-deps chromium
+        working-directory: portal
+      - name: Run isolated visual tests
+        working-directory: portal
+        run: |
+          set -euo pipefail
+          python3 -m http.server 3100 --bind 127.0.0.1 --directory out > /tmp/wl-ci-http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:3100/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3100/ >/dev/null
+          node tests/visual-qa.mjs
+          node tests/sampling-browser.mjs
+      - name: Reporting priority and saved interval browser acceptance
+        env:
+          WL_QA_SUPABASE_REF: visual-qa
+        run: |
+          set -euo pipefail
+          export WL_QA_CHROME="$(node -p 'require("./portal/node_modules/playwright").chromium.executablePath()')"
+          WL_REPORT_PRIORITY_ONLY=1 WL_QA_OUTPUT=portal/visual-qa-output/reporting-priority node prototype/tests/customer_intelligence_browser_fixture.mjs
+          WL_INTERVAL_VIEWS_ONLY=1 WL_QA_OUTPUT=portal/visual-qa-output/saved-intervals node prototype/tests/customer_intelligence_browser_fixture.mjs

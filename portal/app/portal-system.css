@@ -1,0 +1,75 @@
+/* WatchLog portal - base layer (Signal Ledger).
+
+   The one global stylesheet under the page systems. It replaces the stacked dark "patch" layers
+   (globals, visual-target, module-target, ai-first-shell, product-polish, visual-hotfix, owner-shell)
+   that were removed on 2026-11-11. Rules here are element defaults only; every surface composes
+   the --ow-* tokens declared in owner/owner.css (owner pages, admin) or auth-system.css (signed out).
+
+   - Light paper workspace, ink text, Geist, tabular numerals.
+   - One visible focus ring everywhere (violet, 2px, offset 2px).
+   - Nothing pulses or loops; reduced motion turns movement off. */
+
+:root{color-scheme:light}
+
+*,*::before,*::after{box-sizing:border-box}
+
+html,body{margin:0;padding:0}
+body{
+  background:var(--color-ledger-paper);color:var(--color-ledger-text);
+  font-family:var(--font-family-sans);font-size:14px;line-height:1.5;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+a{color:var(--color-violet);text-decoration:none}
+a:hover{color:var(--color-violet-deep)}
+
+h1,h2,h3,h4{margin:0;color:#17161C;text-wrap:balance}
+p{text-wrap:pretty}
+img,video,svg{max-width:100%}
+img,video{height:auto}
+
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600}
+
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:2px solid var(--color-violet);outline-offset:2px;border-radius:4px;
+}
+
+/* Skip link: first thing a keyboard user reaches; visible only when focused. */
+.skip-link{
+  position:fixed;left:12px;top:-60px;z-index:200;padding:10px 14px;border-radius:6px;
+  background:#17161C;color:#fff!important;font-weight:600;font-size:13px;
+}
+.skip-link:focus,.skip-link:focus-visible{top:12px;outline:2px solid var(--color-violet-bright);outline-offset:2px}
+
+/* Shared utilities still used by page files */
+.muted{color:var(--color-ledger-muted)}
+.mono{font-family:var(--font-family-mono)}
+.center{display:grid;place-items:center;min-height:100vh;padding:24px}
+
+/* Inline notes used by admin forms (same look as .ow-note) */
+.err,.ok-note{
+  display:block;margin:0 0 16px;padding:10px 12px;border-radius:6px;font-size:13px;
+}
+.err{background:color-mix(in srgb,var(--color-status-bad) 8%,var(--color-ledger-paper));color:#8A1F1F}
+.ok-note{background:color-mix(in srgb,var(--color-status-ok) 8%,var(--color-ledger-paper));color:#0B5C2E}
+
+/* WatchLog AI prose (see app/rich-text.js). Global because every AI surface renders it. */
+.wlAiProse > p{margin:0 0 10px}
+.wlAiProse > p:last-child{margin-bottom:0}
+.wlAiProse .wlAiHeading{font-weight:600;color:#1f2430;margin:14px 0 6px}
+.wlAiProse > :first-child{margin-top:0}
+.wlAiProse .wlAiList{margin:0 0 10px;padding-left:20px}
+.wlAiProse .wlAiList li{margin:0 0 5px}
+.wlAiProse .wlAiList li:last-child{margin-bottom:0}
+.wlAiProse strong{font-weight:600;color:#1f2430}
+.wlAiProse .wlAiCode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:#f4f4f5;border-radius:4px;padding:1px 5px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
