@@ -1,0 +1,23 @@
+name: Connector synthetic HTTP and evidence contracts
+on:
+  push:
+    branches: ['ci/connector-274']
+permissions:
+  contents: read
+jobs:
+  synthetic-connector:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      DATA_DIR: /tmp/watchlog-synthetic-ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r prototype/review_connector/requirements.txt pytest
+      - run: python -m compileall -q prototype/review_connector prototype/tests
+      - run: python prototype/tests/test_wl36_dispatch_http.py
+      - run: python -m pytest -q prototype/tests/test_review_evidence.py
