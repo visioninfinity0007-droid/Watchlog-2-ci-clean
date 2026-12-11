@@ -1,0 +1,20 @@
+name: Reporting backend synthetic contracts
+on:
+  push:
+    branches: ['ci/backend-274']
+permissions:
+  contents: read
+jobs:
+  backend-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest xhtml2pdf
+      - run: python -m compileall -q prototype/reporter prototype/server prototype/tests
+      - run: python -m pytest -q prototype/tests/test_period_delivery.py prototype/tests/test_review_report_surfaces.py prototype/tests/test_pos_integration.py prototype/tests/test_warehouse_integration.py
