@@ -8,7 +8,7 @@ const SITE_ID = "11111111-1111-4111-8111-111111111111";
 const SITE_2_ID = "22222222-2222-4222-8222-222222222222";
 const TENANT_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const USER_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
-const OUT = path.resolve("visual-qa-output");
+const OUT = path.resolve("../visual-qa-phase1-final");
 
 const now = "2026-10-01T08:00:00Z";
 const jwtPayload = Buffer.from(JSON.stringify({
@@ -373,6 +373,8 @@ const restaurantTotalCovers = restaurantEligible.reduce((a,r) => a+r.estimated_c
 const restaurantTotalSessions = restaurantEligible.reduce((a,r) => a+r.table_sessions,0);
 const roundOne = v => Math.round(v*10)/10;
 const restaurantOverrides = {
+  wl_sites: [{...sites[0],site_type:"restaurant"},...sites.slice(1)],
+  wl_ai_context: {...context,business_context:{...context.business_context,site_type:"restaurant"}},
   wl_restaurant_business_day_v2: {
     schema: "restaurant-business-day-v2", calendar_contract: "business-day-v2",
     enabled: true, site_id: SITE_ID, service_date: "2026-09-30",
@@ -626,6 +628,7 @@ async function installFixture(page, overrides = {}) {
     localStorage.setItem("watchlog:selected-site-name", siteName);
   }, { session, siteId: SITE_ID, siteName: "Harbour Branch" });
 
+  await page.route("**/*", route => new URL(route.request().url()).origin === new URL(BASE).origin ? route.continue() : route.abort());
   await page.route("https://fonts.googleapis.com/**", route => route.abort());
   await page.route("https://fonts.gstatic.com/**", route => route.abort());
 
@@ -676,7 +679,7 @@ async function installFixture(page, overrides = {}) {
 const routes = [
   { slug: "home", path: `/home/?site=${SITE_ID}`, ready: "Needs attention" },
   { slug: "attention", path: `/notifications/?site=${SITE_ID}`, ready: "What needs your attention" },
-  { slug: "insights", path: `/analytics/?site=${SITE_ID}`, ready: "Business measurements", expect: ["7 completed business days","Reception peak","Peak people seen at once in one view","Not verified","Meeting room peak","No confirmed count for this area during these business days."] },
+  { slug: "insights", path: `/analytics/?site=${SITE_ID}`, ready: "Business measurements", expect: ["7 completed business days","Reception peak","Daily peak in one view; missing days are not zero.","Meeting room peak","No confirmed count for this area during these business days."] },
   { slug: "reports", path: `/reports/?view=yesterday&site=${SITE_ID}`, ready: "Recommended action" },
   { slug: "ask", path: `/ai/?site=${SITE_ID}`, ready: "Ask WatchLog about Harbour Branch" },
   { slug: "cameras", path: `/control-room/?site=${SITE_ID}`, ready: "Cameras & evidence at Harbour Branch" },
@@ -880,7 +883,7 @@ const viewports = [
 await fs.rm(OUT, { recursive: true, force: true });
 await fs.mkdir(OUT, { recursive: true });
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, ...(process.env.WL_QA_CHROME ? {executablePath:process.env.WL_QA_CHROME} : {}) });
 const manifest = [];
 
 try {
@@ -900,6 +903,9 @@ try {
       const target = BASE + route.path;
       await page.goto(target, { waitUntil: "domcontentloaded" });
       try {
+        if(route.slug === "home-restaurant"){
+          await page.getByText("Monitoring and supporting analytics",{exact:true}).click();
+        }
         await page.getByText(route.ready, { exact: false }).first().waitFor({ state: "visible", timeout: 15000 });
       } catch (error) {
         // Preserve the failure AND capture diagnostics for the remaining routes.
@@ -908,6 +914,15 @@ try {
         await fs.writeFile(path.join(OUT, `${route.slug}-${viewport.name}-failure.txt`), diagnostic);
       }
       await page.waitForTimeout(500);
+      if(route.slug === "insights"){
+        try {
+          const known=page.getByRole("button",{name:"09-29: 3 people",exact:true});
+          const missing=known.locator("..").getByRole("button",{name:"09-30: not verified",exact:true});
+          await known.waitFor({state:"visible",timeout:10000});
+          await missing.click();
+          await page.getByText("09-30 · Not verified",{exact:false}).first().waitFor({state:"visible",timeout:10000});
+        }catch(error){pageErrors.push("Confirmed/unknown chart point interaction failed: "+error.message)}
+      }
       // Truth guard: a page must never claim no unverified period while also reporting unverified time.
       const bodyText = await page.locator("body").innerText();
       // An unverified AMOUNT ("58 min / 1h 05m / 4% of today could not be verified"), not the section heading.
